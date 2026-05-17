@@ -1,0 +1,28 @@
+pipeline:
+  name: DataFlow360
+  version: "1.0"
+  description: "Real-time IoT data pipeline with Lakehouse architecture"
+
+paths:
+  bronze: "/mnt/datalake/bronze/iot_events"
+  silver: "/mnt/datalake/silver/iot_events_clean"
+  gold_hourly: "/mnt/datalake/gold/hourly_metrics"
+  gold_health: "/mnt/datalake/gold/sensor_health"
+  checkpoints: "/mnt/datalake/checkpoints"
+
+event_hubs:
+  consumer_group: "$Default"
+  max_events_per_trigger: 10000
+
+data_quality:
+  thresholds:
+    temperature: {min: 10.0, max: 50.0}
+    humidity: {min: 10.0, max: 100.0}
+    pressure: {min: 950.0, max: 1070.0}
+    vibration: {min: 0.0, max: 15.0}
+
+optimization:
+  z_order_columns: ["sensor_id", "event_timestamp"]
+  partition_column_bronze: "sensor_type"
+  partition_column_silver: "event_date"
+  optimize_schedule: "0 */4 * * *"
